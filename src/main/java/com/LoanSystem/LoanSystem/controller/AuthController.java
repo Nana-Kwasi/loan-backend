@@ -8,6 +8,9 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import com.LoanSystem.LoanSystem.repository.UserRepository;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -16,6 +19,12 @@ public class AuthController {
     
     @Autowired
     private AuthService authService;
+    
+    @Autowired
+    private UserRepository userRepository;
+    
+    @Autowired
+    private PasswordEncoder passwordEncoder;
     
     @PostMapping("/login")
     public ResponseEntity<?> authenticateUser(@Valid @RequestBody LoginRequest loginRequest, 
@@ -37,6 +46,23 @@ public class AuthController {
             return ResponseEntity.ok(authService.getCurrentUser());
         } catch (Exception e) {
             return ResponseEntity.badRequest().body("User not authenticated: " + e.getMessage());
+        }
+    }
+
+    @PostMapping("/change-password")
+    public ResponseEntity<?> changePassword(@RequestBody Map<String, String> payload) {
+        try {
+            String newPassword = payload.get("newPassword");
+            if (newPassword == null || newPassword.isBlank()) {
+                return ResponseEntity.badRequest().body(Map.of("message", "New password is required"));
+            }
+            var user = authService.getCurrentUser();
+            user.setPassword(passwordEncoder.encode(newPassword));
+            user.setMustChangePassword(false);
+            userRepository.save(user);
+            return ResponseEntity.ok(Map.of("message", "Password changed"));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
         }
     }
     

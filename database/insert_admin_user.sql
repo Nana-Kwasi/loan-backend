@@ -26,3 +26,5 @@ INSERT INTO system_settings (setting_key, setting_value, description) VALUES
 ON CONFLICT (setting_key) DO NOTHING;
 
 SELECT 'Admin users and system settings inserted successfully!' as status;
+
+

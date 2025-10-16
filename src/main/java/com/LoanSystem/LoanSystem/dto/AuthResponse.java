@@ -49,6 +49,7 @@ public class AuthResponse {
         private String branch;
         private String phone;
         private String status;
+        private Boolean mustChangePassword;
         
         public UserDto() {}
         
@@ -62,6 +63,7 @@ public class AuthResponse {
             this.branch = user.getBranch();
             this.phone = user.getPhone();
             this.status = user.getStatus().name();
+            this.mustChangePassword = Boolean.TRUE.equals(user.getMustChangePassword());
         }
         
         // Getters and Setters
@@ -135,6 +137,12 @@ public class AuthResponse {
         
         public void setStatus(String status) {
             this.status = status;
+        }
+        public Boolean getMustChangePassword() {
+            return mustChangePassword;
+        }
+        public void setMustChangePassword(Boolean mustChangePassword) {
+            this.mustChangePassword = mustChangePassword;
         }
         
         public String getFullName() {

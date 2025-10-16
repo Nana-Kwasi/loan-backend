@@ -32,16 +32,23 @@ public class CustomerService {
         
         Customer customer = new Customer();
         customer.setCustomerId(customerId);
-        customer.setFirstName(request.getFirstName());
-        customer.setLastName(request.getLastName());
-        customer.setEmail(request.getEmail());
-        customer.setPhone(request.getPhone());
-        customer.setIdNumber(request.getIdNumber());
+        customer.setName(request.getName());
+        // Split name into first/last for legacy DB columns
+        if (request.getName() != null) {
+            String[] parts = request.getName().trim().split("\\s+", 2);
+            customer.setFirstName(parts[0]);
+            if (parts.length > 1) customer.setLastName(parts[1]);
+        }
+        customer.setMaritalStatus(request.getMaritalStatus());
+        customer.setEmploymentStatus(request.getEmploymentStatus());
+        customer.setEmployerName(request.getEmployerName());
         customer.setDateOfBirth(request.getDateOfBirth());
+        customer.setIdType(request.getIdType());
+        customer.setIdCard(request.getIdCard());
         customer.setAddress(request.getAddress());
-        customer.setOccupation(request.getOccupation());
-        customer.setMonthlyIncome(request.getMonthlyIncome());
-        customer.setCreditScore(request.getCreditScore());
+        customer.setPhoneNumber(request.getPhoneNumber());
+        // Optional fields if present in DTO (no-op if null)
+        // email/occupation/income/creditScore do not exist on current Customer entity
         customer.setCreatedBy(currentUser);
         
         Customer savedCustomer = customerRepository.save(customer);
@@ -85,22 +92,28 @@ public class CustomerService {
                 .orElseThrow(() -> new RuntimeException("Customer not found"));
         
         // Store old values for audit
-        String oldValues = "Customer: " + customer.getFullName() + ", Phone: " + customer.getPhone();
+        String oldValues = "Customer: " + customer.getFullName() + ", Phone: " + customer.getPhoneNumber();
         
-        customer.setFirstName(request.getFirstName());
-        customer.setLastName(request.getLastName());
-        customer.setEmail(request.getEmail());
-        customer.setPhone(request.getPhone());
+        customer.setName(request.getName());
+        if (request.getName() != null) {
+            String[] parts = request.getName().trim().split("\\s+", 2);
+            customer.setFirstName(parts[0]);
+            if (parts.length > 1) customer.setLastName(parts[1]);
+            else customer.setLastName(null);
+        }
+        customer.setMaritalStatus(request.getMaritalStatus());
+        customer.setEmploymentStatus(request.getEmploymentStatus());
+        customer.setEmployerName(request.getEmployerName());
         customer.setDateOfBirth(request.getDateOfBirth());
+        customer.setIdType(request.getIdType());
+        customer.setIdCard(request.getIdCard());
         customer.setAddress(request.getAddress());
-        customer.setOccupation(request.getOccupation());
-        customer.setMonthlyIncome(request.getMonthlyIncome());
-        customer.setCreditScore(request.getCreditScore());
+        customer.setPhoneNumber(request.getPhoneNumber());
         
         Customer savedCustomer = customerRepository.save(customer);
         
         // Log the action
-        String newValues = "Customer: " + savedCustomer.getFullName() + ", Phone: " + savedCustomer.getPhone();
+        String newValues = "Customer: " + savedCustomer.getFullName() + ", Phone: " + savedCustomer.getPhoneNumber();
         auditLogService.logUserAction(currentUser, "UPDATE_CUSTOMER", "CUSTOMER", savedCustomer.getId(), 
                 oldValues, newValues, null, null);
         

@@ -14,7 +14,7 @@ public class Document {
     
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "document_id")
+    @Column(name = "id")
     private Long id;
     
     @NotNull(message = "Loan is required")
@@ -23,25 +23,45 @@ public class Document {
     @JsonIgnore
     private Loan loan;
     
-    @NotBlank(message = "Document type is required")
+    @NotNull(message = "Document type is required")
     @Enumerated(EnumType.STRING)
     @Column(name = "document_type", nullable = false)
     private DocumentType documentType;
+    
+    @Column(name = "file_name")
+    private String fileName;
+    
+    @NotBlank(message = "File path is required")
+    @Column(name = "file_path", nullable = false)
+    private String filePath;
     
     @NotBlank(message = "Document URL is required")
     @Column(name = "document_url", nullable = false)
     private String documentUrl;
     
+    @Column(name = "file_size")
+    private Long fileSize;
+    
+    @NotNull(message = "Uploaded by is required")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "uploaded_by", nullable = false)
+    @JsonIgnore
+    private User uploadedBy;
+    
     @CreationTimestamp
-    @Column(name = "upload_date", nullable = false, updatable = false)
-    private LocalDateTime uploadDate;
+    @Column(name = "uploaded_at", nullable = false, updatable = false)
+    private LocalDateTime uploadedAt;
     
     public Document() {}
     
-    public Document(Loan loan, DocumentType documentType, String documentUrl) {
+    public Document(Loan loan, DocumentType documentType, String fileName, String filePath, String documentUrl, Long fileSize, User uploadedBy) {
         this.loan = loan;
         this.documentType = documentType;
+        this.fileName = fileName;
+        this.filePath = filePath;
         this.documentUrl = documentUrl;
+        this.fileSize = fileSize;
+        this.uploadedBy = uploadedBy;
     }
     
     // Getters and Setters
@@ -69,6 +89,22 @@ public class Document {
         this.documentType = documentType;
     }
     
+    public String getFileName() {
+        return fileName;
+    }
+    
+    public void setFileName(String fileName) {
+        this.fileName = fileName;
+    }
+    
+    public String getFilePath() {
+        return filePath;
+    }
+    
+    public void setFilePath(String filePath) {
+        this.filePath = filePath;
+    }
+    
     public String getDocumentUrl() {
         return documentUrl;
     }
@@ -77,12 +113,28 @@ public class Document {
         this.documentUrl = documentUrl;
     }
     
-    public LocalDateTime getUploadDate() {
-        return uploadDate;
+    public Long getFileSize() {
+        return fileSize;
     }
     
-    public void setUploadDate(LocalDateTime uploadDate) {
-        this.uploadDate = uploadDate;
+    public void setFileSize(Long fileSize) {
+        this.fileSize = fileSize;
+    }
+    
+    public User getUploadedBy() {
+        return uploadedBy;
+    }
+    
+    public void setUploadedBy(User uploadedBy) {
+        this.uploadedBy = uploadedBy;
+    }
+    
+    public LocalDateTime getUploadedAt() {
+        return uploadedAt;
+    }
+    
+    public void setUploadedAt(LocalDateTime uploadedAt) {
+        this.uploadedAt = uploadedAt;
     }
     
     public enum DocumentType {

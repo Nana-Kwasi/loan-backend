@@ -46,7 +46,10 @@ public class AuthService {
         // Log successful login
         auditLogService.logUserAction(user, "LOGIN", "USER", user.getId(), null, null, ipAddress, userAgent);
         
-        return new AuthResponse(jwt, user);
+        AuthResponse response = new AuthResponse(jwt, user);
+        // surface mustChangePassword flag to frontend via user.status-like ext field
+        // Optionally extend AuthResponse.UserDto if needed; quick approach: reuse status or add transient header
+        return response;
     }
     
     public User getCurrentUser() {

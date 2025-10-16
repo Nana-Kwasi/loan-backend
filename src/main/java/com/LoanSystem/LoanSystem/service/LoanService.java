@@ -6,6 +6,7 @@ import com.LoanSystem.LoanSystem.entity.Customer;
 import com.LoanSystem.LoanSystem.entity.Loan;
 import com.LoanSystem.LoanSystem.entity.User;
 import com.LoanSystem.LoanSystem.repository.CustomerRepository;
+import com.LoanSystem.LoanSystem.repository.DocumentRepository;
 import com.LoanSystem.LoanSystem.repository.LoanRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -27,6 +28,9 @@ public class LoanService {
     private CustomerRepository customerRepository;
     
     @Autowired
+    private DocumentRepository documentRepository;
+    
+    @Autowired
     private AuthService authService;
     
     @Autowired
@@ -40,12 +44,17 @@ public class LoanService {
         Customer customer = customerRepository.findById(request.getCustomerId())
                 .orElseThrow(() -> new RuntimeException("Customer not found"));
         
+        if (request.getLoanType() == null || request.getLoanType().isBlank()) {
+            throw new RuntimeException("Loan type is required");
+        }
+        
         // Generate unique loan number
         String loanNumber = generateLoanNumber();
         
         Loan loan = new Loan();
         loan.setLoanNumber(loanNumber);
         loan.setCustomer(customer);
+        loan.setLoanType(request.getLoanType());
         loan.setAmount(request.getAmount());
         loan.setInterestRate(request.getInterestRate());
         loan.setDurationMonths(request.getDurationMonths());
@@ -78,15 +87,17 @@ public class LoanService {
         
         // Role-based access control
         if (currentUser.getRole() == User.UserRole.SYSTEM_ADMIN || 
-            currentUser.getRole() == User.UserRole.CREDIT_MANAGER ||
             currentUser.getRole() == User.UserRole.COMPLIANCE_OFFICER) {
             loans = loanRepository.findAll();
         } else {
-            // Branch managers and others can only see loans from their branch
+            // Branch-based access: CSA, Loan Processing Officer, Credit Manager can only see loans from their branch
             loans = loanRepository.findByBranch(currentUser.getBranch());
         }
         
-        return loans.stream().map(LoanResponse::new).collect(Collectors.toList());
+        return loans.stream().map(loan -> {
+            Long docCount = documentRepository.countByLoanId(loan.getId());
+            return new LoanResponse(loan, docCount);
+        }).collect(Collectors.toList());
     }
     
     public List<LoanResponse> getLoansByStatus(Loan.LoanStatus status) {
@@ -94,18 +105,24 @@ public class LoanService {
         List<Loan> loans;
         
         if (currentUser.getRole() == User.UserRole.SYSTEM_ADMIN || 
-            currentUser.getRole() == User.UserRole.CREDIT_MANAGER ||
             currentUser.getRole() == User.UserRole.COMPLIANCE_OFFICER) {
             loans = loanRepository.findByStatus(status);
         } else {
+            // Branch-based access: CSA, Loan Processing Officer, Credit Manager can only see loans from their branch
             loans = loanRepository.findByStatusAndBranch(status, currentUser.getBranch());
         }
         
-        return loans.stream().map(LoanResponse::new).collect(Collectors.toList());
+        return loans.stream().map(loan -> {
+            Long docCount = documentRepository.countByLoanId(loan.getId());
+            return new LoanResponse(loan, docCount);
+        }).collect(Collectors.toList());
     }
     
     public Optional<LoanResponse> getLoanById(Long id) {
-        return loanRepository.findById(id).map(LoanResponse::new);
+        return loanRepository.findById(id).map(loan -> {
+            Long docCount = documentRepository.countByLoanId(loan.getId());
+            return new LoanResponse(loan, docCount);
+        });
     }
     
     public Optional<LoanResponse> getLoanByLoanNumber(String loanNumber) {

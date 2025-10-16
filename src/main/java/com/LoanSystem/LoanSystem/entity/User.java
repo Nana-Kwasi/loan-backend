@@ -54,6 +54,10 @@ public class User {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private UserStatus status = UserStatus.ACTIVE;
+
+    // Force change password on first login when set to true
+    @Column(name = "must_change_password")
+    private Boolean mustChangePassword = false;
     
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -255,12 +259,36 @@ public class User {
         this.notifications = notifications;
     }
     
+    public Boolean getMustChangePassword() {
+        return mustChangePassword;
+    }
+    
+    public void setMustChangePassword(Boolean mustChangePassword) {
+        this.mustChangePassword = mustChangePassword;
+    }
+    
     public String getFullName() {
         return firstName + " " + lastName;
     }
     
     public enum UserRole {
-        SYSTEM_ADMIN, CREDIT_MANAGER, BRANCH_MANAGER, LOAN_OFFICER, CSA, COMPLIANCE_OFFICER
+        // IT Admin - System administration and user management
+        SYSTEM_ADMIN,
+        
+        // Customer Service Agent - Customer onboarding and loan initiation
+        CSA,
+        
+        // Loan Processing Officer - Verification and document completeness
+        LOAN_PROCESSING_OFFICER,
+        
+        // Credit Manager - Credit assessment, approval, and disbursement
+        CREDIT_MANAGER,
+        
+        // Compliance/Audit Officer - Compliance review and audit
+        COMPLIANCE_OFFICER,
+        
+        // Legacy roles (keeping for backward compatibility)
+        BRANCH_MANAGER, LOAN_OFFICER
     }
     
     public enum UserStatus {

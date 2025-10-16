@@ -62,10 +62,14 @@ public class SecurityConfig {
                     .requestMatchers("/api/public/**").permitAll()
                     .requestMatchers("/api/admin/**").hasRole("SYSTEM_ADMIN")
                     .requestMatchers("/api/credit-manager/**").hasAnyRole("CREDIT_MANAGER", "SYSTEM_ADMIN")
+                    .requestMatchers("/api/lpo/**").hasAnyRole("LOAN_PROCESSING_OFFICER", "SYSTEM_ADMIN")
+                    .requestMatchers("/api/customers/**").hasAnyRole("CSA", "LOAN_PROCESSING_OFFICER", "CREDIT_MANAGER", "SYSTEM_ADMIN", "COMPLIANCE_OFFICER")
+                    .requestMatchers("/api/loans/**").hasAnyRole("CSA", "LOAN_PROCESSING_OFFICER", "CREDIT_MANAGER", "SYSTEM_ADMIN", "COMPLIANCE_OFFICER")
                     .requestMatchers("/api/branch-manager/**").hasAnyRole("BRANCH_MANAGER", "CREDIT_MANAGER", "SYSTEM_ADMIN")
                     .requestMatchers("/api/loan-officer/**").hasAnyRole("LOAN_OFFICER", "BRANCH_MANAGER", "CREDIT_MANAGER", "SYSTEM_ADMIN")
                     .requestMatchers("/api/csa/**").hasAnyRole("CSA", "LOAN_OFFICER", "BRANCH_MANAGER", "CREDIT_MANAGER", "SYSTEM_ADMIN")
                     .requestMatchers("/api/compliance/**").hasAnyRole("COMPLIANCE_OFFICER", "SYSTEM_ADMIN")
+                    .requestMatchers("/api/audit-logs/**").hasAnyRole("COMPLIANCE_OFFICER", "SYSTEM_ADMIN")
                     .anyRequest().authenticated()
             );
         

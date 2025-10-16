@@ -27,64 +27,48 @@ public class Customer {
     @Column(name = "customer_id", unique = true, nullable = false, length = 20)
     private String customerId;
     
-    @NotBlank(message = "First name is required")
-    @Column(name = "first_name", nullable = false, length = 100)
+    @NotBlank(message = "Name is required")
+    @Column(name = "name", nullable = false, length = 200)
+    private String name;
+    
+    // Legacy columns kept for backward database compatibility
+    @Column(name = "first_name")
     private String firstName;
     
-    @NotBlank(message = "Last name is required")
-    @Column(name = "last_name", nullable = false, length = 100)
+    @Column(name = "last_name")
     private String lastName;
     
-    @Email(message = "Email should be valid")
-    @Column
-    private String email;
-    
-    @NotBlank(message = "Phone number is required")
-    @Column(nullable = false, length = 20)
-    private String phone;
-    
-    @NotBlank(message = "ID number is required")
-    @Column(name = "id_number", unique = true, nullable = false, length = 50)
-    private String idNumber;
-    
-    @Column(name = "date_of_birth")
-    private LocalDate dateOfBirth;
-    
-    @Column(length = 10)
-    private String gender;
-    
-    @Column(name = "marital_status", length = 20)
+    @NotBlank(message = "Marital status is required")
+    @Column(name = "marital_status", nullable = false, length = 20)
     private String maritalStatus;
     
-    @Column(columnDefinition = "TEXT")
-    private String address;
-    
-    @Column(length = 100)
-    private String city;
-    
-    @Column(length = 100)
-    private String region;
-    
-    @Column(name = "id_type", length = 50)
-    private String idType;
-    
-    @Column(name = "employment_status", length = 50)
+    @NotBlank(message = "Employment status is required")
+    @Column(name = "employment_status", nullable = false, length = 50)
     private String employmentStatus;
     
-    @Column(name = "employer_name", length = 200)
+    @NotBlank(message = "Employer name is required")
+    @Column(name = "employer_name", nullable = false, length = 200)
     private String employerName;
     
-    @Column(length = 100)
-    private String occupation;
+    @NotNull(message = "Date of birth is required")
+    @Column(name = "date_of_birth", nullable = false)
+    private LocalDate dateOfBirth;
     
-    @Column(name = "monthly_income", precision = 15, scale = 2)
-    private BigDecimal monthlyIncome;
+    @NotBlank(message = "ID type is required")
+    @Column(name = "id_type", nullable = false, length = 20)
+    private String idType;
     
-    @Column(name = "credit_score")
-    private Integer creditScore;
+    @NotBlank(message = "ID card number is required")
+    @Column(name = "id_number", unique = true, nullable = false, length = 50)
+        private String idCard;
     
-    @Column(name = "account_number", length = 50)
-    private String accountNumber;
+    @NotBlank(message = "Address is required")
+    @Column(name = "address", nullable = false, columnDefinition = "TEXT")
+    private String address;
+    
+    @NotBlank(message = "Phone number is required")
+    @Column(name = "phone", nullable = false, length = 20)
+    private String phoneNumber;
     
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -114,12 +98,11 @@ public class Customer {
     
     public Customer() {}
     
-    public Customer(String customerId, String firstName, String lastName, String phone, String idNumber, User createdBy) {
+    public Customer(String customerId, String name, String phoneNumber, String idCard, User createdBy) {
         this.customerId = customerId;
-        this.firstName = firstName;
-        this.lastName = lastName;
-        this.phone = phone;
-        this.idNumber = idNumber;
+        this.name = name;
+        this.phoneNumber = phoneNumber;
+        this.idCard = idCard;
         this.createdBy = createdBy;
     }
     
@@ -140,6 +123,14 @@ public class Customer {
         this.customerId = customerId;
     }
     
+    public String getName() {
+        return name;
+    }
+    
+    public void setName(String name) {
+        this.name = name;
+    }
+    
     public String getFirstName() {
         return firstName;
     }
@@ -156,28 +147,28 @@ public class Customer {
         this.lastName = lastName;
     }
     
-    public String getEmail() {
-        return email;
+    public String getPhoneNumber() {
+        return phoneNumber;
     }
     
-    public void setEmail(String email) {
-        this.email = email;
+    public void setPhoneNumber(String phoneNumber) {
+        this.phoneNumber = phoneNumber;
     }
     
-    public String getPhone() {
-        return phone;
+    public String getIdType() {
+        return idType;
     }
     
-    public void setPhone(String phone) {
-        this.phone = phone;
+    public void setIdType(String idType) {
+        this.idType = idType;
     }
     
-    public String getIdNumber() {
-        return idNumber;
+    public String getIdCard() {
+        return idCard;
     }
     
-    public void setIdNumber(String idNumber) {
-        this.idNumber = idNumber;
+    public void setIdCard(String idCard) {
+        this.idCard = idCard;
     }
     
     public LocalDate getDateOfBirth() {
@@ -196,68 +187,12 @@ public class Customer {
         this.address = address;
     }
     
-    public String getOccupation() {
-        return occupation;
-    }
-    
-    public void setOccupation(String occupation) {
-        this.occupation = occupation;
-    }
-    
-    public BigDecimal getMonthlyIncome() {
-        return monthlyIncome;
-    }
-    
-    public void setMonthlyIncome(BigDecimal monthlyIncome) {
-        this.monthlyIncome = monthlyIncome;
-    }
-    
-    public Integer getCreditScore() {
-        return creditScore;
-    }
-    
-    public void setCreditScore(Integer creditScore) {
-        this.creditScore = creditScore;
-    }
-    
-    public String getGender() {
-        return gender;
-    }
-    
-    public void setGender(String gender) {
-        this.gender = gender;
-    }
-    
     public String getMaritalStatus() {
         return maritalStatus;
     }
     
     public void setMaritalStatus(String maritalStatus) {
         this.maritalStatus = maritalStatus;
-    }
-    
-    public String getCity() {
-        return city;
-    }
-    
-    public void setCity(String city) {
-        this.city = city;
-    }
-    
-    public String getRegion() {
-        return region;
-    }
-    
-    public void setRegion(String region) {
-        this.region = region;
-    }
-    
-    public String getIdType() {
-        return idType;
-    }
-    
-    public void setIdType(String idType) {
-        this.idType = idType;
     }
     
     public String getEmploymentStatus() {
@@ -274,14 +209,6 @@ public class Customer {
     
     public void setEmployerName(String employerName) {
         this.employerName = employerName;
-    }
-    
-    public String getAccountNumber() {
-        return accountNumber;
-    }
-    
-    public void setAccountNumber(String accountNumber) {
-        this.accountNumber = accountNumber;
     }
     
     public CustomerStatus getStatus() {
@@ -333,7 +260,7 @@ public class Customer {
     }
     
     public String getFullName() {
-        return firstName + " " + lastName;
+        return name;
     }
     
     public enum CustomerStatus {

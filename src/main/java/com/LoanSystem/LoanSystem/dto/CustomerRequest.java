@@ -9,48 +9,96 @@ import java.time.LocalDate;
 
 public class CustomerRequest {
     
-    @NotBlank(message = "First name is required")
-    private String firstName;
+    @NotBlank(message = "Name is required")
+    private String name;
     
-    @NotBlank(message = "Last name is required")
-    private String lastName;
+    @NotBlank(message = "Marital status is required")
+    private String maritalStatus;
     
-    @Email(message = "Email should be valid")
-    private String email;
+    @NotBlank(message = "Employment status is required")
+    private String employmentStatus;
     
-    @NotBlank(message = "Phone number is required")
-    private String phone;
+    @NotBlank(message = "Employer name is required")
+    private String employerName;
     
-    @NotBlank(message = "ID number is required")
-    private String idNumber;
-    
+    @NotNull(message = "Date of birth is required")
     private LocalDate dateOfBirth;
     
+    @NotBlank(message = "ID type is required")
+    private String idType;
+    
+    @NotBlank(message = "ID card number is required")
+    private String idCard;
+    
+    @NotBlank(message = "Address is required")
     private String address;
     
+    @NotBlank(message = "Phone number is required")
+    private String phoneNumber;
+    
+    // Optional fields for future use
+    private String email;
     private String occupation;
-    
     private BigDecimal monthlyIncome;
-    
     private Integer creditScore;
     
     public CustomerRequest() {}
     
     // Getters and Setters
-    public String getFirstName() {
-        return firstName;
+    public String getName() {
+        return name;
     }
     
-    public void setFirstName(String firstName) {
-        this.firstName = firstName;
+    public void setName(String name) {
+        this.name = name;
     }
     
-    public String getLastName() {
-        return lastName;
+    public String getMaritalStatus() {
+        return maritalStatus;
     }
     
-    public void setLastName(String lastName) {
-        this.lastName = lastName;
+    public void setMaritalStatus(String maritalStatus) {
+        this.maritalStatus = maritalStatus;
+    }
+    
+    public String getEmploymentStatus() {
+        return employmentStatus;
+    }
+    
+    public void setEmploymentStatus(String employmentStatus) {
+        this.employmentStatus = employmentStatus;
+    }
+    
+    public String getEmployerName() {
+        return employerName;
+    }
+    
+    public void setEmployerName(String employerName) {
+        this.employerName = employerName;
+    }
+    
+    public String getIdType() {
+        return idType;
+    }
+    
+    public void setIdType(String idType) {
+        this.idType = idType;
+    }
+    
+    public String getIdCard() {
+        return idCard;
+    }
+    
+    public void setIdCard(String idCard) {
+        this.idCard = idCard;
+    }
+    
+    public String getPhoneNumber() {
+        return phoneNumber;
+    }
+    
+    public void setPhoneNumber(String phoneNumber) {
+        this.phoneNumber = phoneNumber;
     }
     
     public String getEmail() {
@@ -59,22 +107,6 @@ public class CustomerRequest {
     
     public void setEmail(String email) {
         this.email = email;
-    }
-    
-    public String getPhone() {
-        return phone;
-    }
-    
-    public void setPhone(String phone) {
-        this.phone = phone;
-    }
-    
-    public String getIdNumber() {
-        return idNumber;
-    }
-    
-    public void setIdNumber(String idNumber) {
-        this.idNumber = idNumber;
     }
     
     public LocalDate getDateOfBirth() {

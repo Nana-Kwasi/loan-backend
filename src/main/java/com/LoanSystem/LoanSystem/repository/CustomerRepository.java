@@ -14,18 +14,17 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
     
     Optional<Customer> findByCustomerId(String customerId);
     
-    Optional<Customer> findByPhone(String phone);
+    Optional<Customer> findByPhoneNumber(String phoneNumber);
     
-    Optional<Customer> findByIdNumber(String idNumber);
+    Optional<Customer> findByIdCard(String idCard);
     
     List<Customer> findByCreatedBy_Id(Long createdById);
     
     List<Customer> findByStatus(Customer.CustomerStatus status);
     
     @Query("SELECT c FROM Customer c WHERE " +
-           "LOWER(c.firstName) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR " +
-           "LOWER(c.lastName) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR " +
-           "c.phone LIKE CONCAT('%', :searchTerm, '%') OR " +
+           "LOWER(c.name) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR " +
+           "c.phoneNumber LIKE CONCAT('%', :searchTerm, '%') OR " +
            "c.customerId LIKE CONCAT('%', :searchTerm, '%')")
     List<Customer> findBySearchTerm(@Param("searchTerm") String searchTerm);
     
@@ -34,10 +33,10 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
     
     boolean existsByCustomerId(String customerId);
     
-    boolean existsByPhone(String phone);
+    boolean existsByPhoneNumber(String phoneNumber);
     
-    boolean existsByIdNumber(String idNumber);
+    boolean existsByIdCard(String idCard);
     
-    List<Customer> findByFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCaseOrPhoneContaining(
-        String firstName, String lastName, String phone);
+    List<Customer> findByNameContainingIgnoreCaseOrPhoneNumberContaining(
+        String name, String phoneNumber);
 }

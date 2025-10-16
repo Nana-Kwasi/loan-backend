@@ -53,43 +53,75 @@ public class AdminController {
     }
 
     @PostMapping("/users")
-    public ResponseEntity<User> createUser(@Valid @RequestBody UserRequest userRequest, 
-                                          Authentication authentication) {
+    public ResponseEntity<?> createUser(@Valid @RequestBody UserRequest userRequest, 
+                                       Authentication authentication) {
         try {
+            System.out.println("Creating user with data: " + userRequest.getUsername() + ", role: " + userRequest.getRole());
             // Get current admin user
             User currentUser = userRepository.findByUsername(authentication.getName())
                                            .orElseThrow(() -> new RuntimeException("User not found"));
 
             // Check if username already exists
             if (userRepository.existsByUsername(userRequest.getUsername())) {
-                return ResponseEntity.badRequest().build();
+                return ResponseEntity.badRequest().body(java.util.Map.of("message", "Username already exists"));
             }
 
             // Check if email already exists
             if (userRepository.existsByEmail(userRequest.getEmail())) {
-                return ResponseEntity.badRequest().build();
+                return ResponseEntity.badRequest().body(java.util.Map.of("message", "Email already exists"));
             }
 
             User user = new User();
             user.setUsername(userRequest.getUsername());
             user.setEmail(userRequest.getEmail());
             user.setPassword(passwordEncoder.encode(userRequest.getPassword()));
+            user.setStatus(User.UserStatus.ACTIVE);
+            // Force change password on first login for temp passwords
+            user.setMustChangePassword(true);
             user.setFirstName(userRequest.getFirstName());
             user.setLastName(userRequest.getLastName());
-            user.setRole(User.UserRole.valueOf(userRequest.getRole()));
+            try {
+                user.setRole(User.UserRole.valueOf(userRequest.getRole()));
+            } catch (IllegalArgumentException e) {
+                System.err.println("Invalid role: " + userRequest.getRole());
+                return ResponseEntity.badRequest().body(java.util.Map.of("message", "Invalid role: " + userRequest.getRole()));
+            }
             user.setBranch(userRequest.getBranch());
             user.setPhone(userRequest.getPhone());
-            user.setStatus(User.UserStatus.valueOf(userRequest.getStatus()));
+            try {
+                user.setStatus(User.UserStatus.valueOf(userRequest.getStatus()));
+            } catch (IllegalArgumentException e) {
+                System.err.println("Invalid status: " + userRequest.getStatus());
+                return ResponseEntity.badRequest().body(java.util.Map.of("message", "Invalid status: " + userRequest.getStatus()));
+            }
             user.setCreatedAt(LocalDateTime.now());
 
             User savedUser = userRepository.save(user);
 
-            // Log the action
-            auditLogService.logUserAction(currentUser, "CREATE_USER", "User", savedUser.getId());
+            // Log the action - wrap in try-catch to prevent audit logging errors from affecting user creation
+            try {
+                auditLogService.logUserAction(currentUser, "CREATE_USER", "User", savedUser.getId());
+            } catch (Exception auditError) {
+                System.err.println("Warning: Failed to log user creation action: " + auditError.getMessage());
+                // Don't fail the user creation if audit logging fails
+            }
 
             return ResponseEntity.ok(savedUser);
+        } catch (org.springframework.dao.DataIntegrityViolationException e) {
+            // Handle database constraint violations specifically
+            if (e.getMessage().contains("duplicate key value violates unique constraint")) {
+                if (e.getMessage().contains("uk6dotkott2kjsp8vw4d0m25fb7")) {
+                    return ResponseEntity.badRequest().body(java.util.Map.of("message", "Email already exists"));
+                } else if (e.getMessage().contains("ukr43af9ap4edm43mmtq01oddj6")) {
+                    return ResponseEntity.badRequest().body(java.util.Map.of("message", "Username already exists"));
+                }
+            }
+            System.err.println("Database constraint violation: " + e.getMessage());
+            return ResponseEntity.badRequest().body(java.util.Map.of("message", "User creation failed due to data constraint violation"));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().build();
+            System.err.println("Error creating user: " + e.getMessage());
+            e.printStackTrace();
+            return ResponseEntity.badRequest().body(java.util.Map.of("message", "Error creating user: " + e.getMessage()));
         }
     }
 
@@ -307,5 +339,47 @@ public class AdminController {
         public void setSettingValue(String settingValue) { this.settingValue = settingValue; }
         public String getDescription() { return description; }
         public void setDescription(String description) { this.description = description; }
+    }
+
+    // Reset user password to default
+    @PutMapping("/users/{userId}/reset-password")
+    public ResponseEntity<?> resetUserPassword(@PathVariable Long userId, Authentication authentication) {
+        try {
+            User currentUser = userRepository.findByUsername(authentication.getName())
+                                           .orElseThrow(() -> new RuntimeException("User not found"));
+            
+            // Only SYSTEM_ADMIN can reset passwords
+            if (currentUser.getRole() != User.UserRole.SYSTEM_ADMIN) {
+                return ResponseEntity.status(403).body("Access denied");
+            }
+
+            Optional<User> userOpt = userRepository.findById(userId);
+            if (userOpt.isEmpty()) {
+                return ResponseEntity.notFound().build();
+            }
+
+            User user = userOpt.get();
+            
+            // Reset password to default "password123"
+            String defaultPassword = "password123";
+            user.setPassword(passwordEncoder.encode(defaultPassword));
+            user.setMustChangePassword(true); // Force password change on next login
+            
+            User savedUser = userRepository.save(user);
+            
+            // Log the action
+            auditLogService.logUserAction(currentUser, "RESET_PASSWORD", "User", savedUser.getId());
+            
+            return ResponseEntity.ok(java.util.Map.of(
+                "message", "Password reset successfully",
+                "username", savedUser.getUsername(),
+                "mustChangePassword", savedUser.getMustChangePassword()
+            ));
+            
+        } catch (Exception e) {
+            System.err.println("Error resetting password: " + e.getMessage());
+            e.printStackTrace();
+            return ResponseEntity.badRequest().body(java.util.Map.of("message", "Error resetting password: " + e.getMessage()));
+        }
     }
 }
